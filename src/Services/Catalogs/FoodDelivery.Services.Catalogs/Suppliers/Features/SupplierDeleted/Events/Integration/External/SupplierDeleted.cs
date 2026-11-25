@@ -1,0 +1,21 @@
+using FoodDelivery.Services.Shared.Catalogs.Suppliers.Events.Integration.v1;
+using Microsoft.AspNetCore.HeaderPropagation;
+using Saunter.Attributes;
+using Squirrel.Integration.Wolverine;
+using Wolverine;
+
+namespace FoodDelivery.Services.Catalogs.Suppliers.Features.SupplierDeleted.Events.Integration.External;
+
+[AsyncApi]
+public class SupplierDeletedConsumer(HeaderPropagationValues headerPropagationValues)
+{
+    public Task Handle(SupplierDeletedV1 message, Envelope envelope)
+    {
+        return WolverineConsumerExecutor.ExecuteAsync(
+            message,
+            envelope,
+            headerPropagationValues,
+            _ => Task.CompletedTask
+        );
+    }
+}

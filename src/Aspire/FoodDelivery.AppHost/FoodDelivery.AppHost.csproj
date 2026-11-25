@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--  https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/dotnet-aspire-sdk-->
+  <Sdk Name="Aspire.AppHost.Sdk" Version="9.4" />
+  
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>dbe89ad9-90f1-44de-9646-7e98b2d8c69d</UserSecretsId>
+    <NoWarn>ASPIREINTERACTION001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Label="Integrations">
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.NodeJs" />
+    <PackageReference Include="Scalar.Aspire" />
+  </ItemGroup>
+  
+    <ItemGroup Label="Deployments">
+    <!--https://devblogs.microsoft.com/dotnet/dotnet-aspire-92-is-now-available-with-new-ways-to-deploy/#publish-to-docker-compose-with-your-first-publisher-integration-->
+    <!--https://learn.microsoft.com/en-us/dotnet/aspire/whats-new/dotnet-aspire-9.2#-deployment-improvements-->
+    <!--https://learn.microsoft.com/en-us/dotnet/aspire/whats-new/dotnet-aspire-9.3#deployment&#45;&#45;publish-->
+    <!--https://learn.microsoft.com/en-us/dotnet/aspire/whats-new/dotnet-aspire-9.4-->
+    <PackageReference Include="Aspire.Hosting.Azure" />
+    <PackageReference Include="Aspire.Hosting.Azure.AppContainers" />
+    <PackageReference Include="Aspire.Hosting.Docker" />
+    <PackageReference Include="Aspire.Hosting.Kubernetes" />
+  </ItemGroup>
+  
+  <ItemGroup Label="Aspire Refrence Projects">
+    <ProjectReference Include="..\..\ApiGateway\FoodDelivery.ApiGateway\FoodDelivery.ApiGateway.csproj" />
+    <ProjectReference Include="..\..\Bffs\Api.Bff\FoodDelivery.Api.Bff\FoodDelivery.Api.Bff.csproj" />
+    <ProjectReference Include="..\..\Bffs\Spa.Bff\FoodDelivery.Spa.Bff\FoodDelivery.Spa.Bff.csproj" />
+    <ProjectReference Include="..\..\Services\Catalogs\FoodDelivery.Services.Catalogs.Api\FoodDelivery.Services.Catalogs.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Orders\FoodDelivery.Services.Orders.Api\FoodDelivery.Services.Orders.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Customers\FoodDelivery.Services.Customers.Api\FoodDelivery.Services.Customers.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Identity\FoodDelivery.Services.Identity.Api\FoodDelivery.Services.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\UIs\BlazorWebApp\FoodDelivery.BlazorWebApp\FoodDelivery.BlazorWebApp.csproj" />
+    <ProjectReference Include="..\..\UIs\Spa\react-food-delivery\react-food-delivery.esproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Building Blocks Projects">
+    <ProjectReference Include="..\..\BuildingBlocks\src\Squirrel.AspireIntegrations\Squirrel.AspireIntegrations.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="..\..\BuildingBlocks\src\Squirrel.Persistence.EfCore.Postgres\Squirrel.Persistence.EfCore.Postgres.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="..\..\Services\Shared\FoodDelivery.Services.Shared\FoodDelivery.Services.Shared.csproj" IsAspireProjectResource="false" />
+  </ItemGroup>
+</Project>

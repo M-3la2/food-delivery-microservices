@@ -1,0 +1,54 @@
+using FoodDelivery.Services.Identity.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Squirrel.Caching;
+using Squirrel.Core.Extensions.ServiceCollectionExtensions;
+using Squirrel.Core.Web;
+using Squirrel.Integration.Wolverine;
+using Squirrel.Persistence.EfCore.Postgres;
+using Squirrel.Persistence.Mongo;
+using Tests.Shared.Factory;
+using Xunit;
+
+namespace FoodDelivery.Services.Identity.DependencyTests;
+
+public class DependencyTests
+{
+    [Fact]
+    public void validate_service_dependencies()
+    {
+        var factory = new CustomWebApplicationFactory<IdentityApiMetadata>()
+            .WithTestConfigureServices(services =>
+            {
+                services.TryAddTransient<IServiceCollection>(_ => services);
+            })
+            .WithEnvironment(Environments.DependencyTest)
+            .AddOverrideEnvKeyValues(keyValues =>
+            {
+                keyValues.Add(
+                    $"{nameof(PostgresOptions)}__{nameof(PostgresOptions.ConnectionString)}",
+                    "Server=localhost;Port=5432;Database=identity;User Id=postgres;Password=postgres;Include Error Detail=true"
+                );
+                keyValues.Add(
+                    $"{nameof(MongoOptions)}__{nameof(MongoOptions.ConnectionString)}",
+                    "mongodb://admin:admin@localhost:27017/identity?authSource=admin&authMechanism=SCRAM-SHA-256"
+                );
+                keyValues.Add(
+                    $"{nameof(WolverineBusOptions)}__{nameof(WolverineBusOptions.RabbitMQConnectionString)}",
+                    "amqp://guest:guest@localhost:5672"
+                );
+                keyValues.Add(
+                    $"{nameof(CacheOptions)}__{nameof(RedisDistributedCacheOptions)}__{nameof(RedisDistributedCacheOptions.ConnectionString)}",
+                    "http://localhost:6379"
+                );
+            });
+
+        using var scope = factory.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        var services = sp.GetRequiredService<IServiceCollection>();
+        sp.ValidateDependencies(services, typeof(IdentityApiMetadata).Assembly, typeof(IdentityApiMetadata).Assembly);
+    }
+}

@@ -1,0 +1,118 @@
+using FoodDelivery.Services.Customers.Customers;
+using FoodDelivery.Services.Customers.Products;
+using FoodDelivery.Services.Customers.RestockSubscriptions;
+using FoodDelivery.Services.Customers.Shared.Clients.Rest.Catalogs.Rest;
+using FoodDelivery.Services.Customers.Shared.Clients.Rest.Identity.Rest;
+using FoodDelivery.Services.Customers.Users;
+using FoodDelivery.Services.Shared.Constants;
+using Mediator;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Squirrel.Caching.Behaviors;
+using Squirrel.Caching.Extensions;
+using Squirrel.Core.Constants;
+using Squirrel.Core.Extensions;
+using Squirrel.Core.Persistence.EfCore;
+using Squirrel.Core.Pipelines;
+using Squirrel.Email;
+using Squirrel.Integration.Wolverine.Extensions;
+using Squirrel.OpenApi.AspnetOpenApi.Extensions;
+using Squirrel.SerilogLogging;
+using Squirrel.SerilogLogging.Extensions;
+using Squirrel.Validation;
+using Squirrel.Validation.Extensions;
+using Squirrel.Web.Cors;
+using Squirrel.Web.Extensions;
+using Squirrel.Web.Minimal.Extensions;
+using Squirrel.Web.RateLimit;
+
+namespace FoodDelivery.Services.Customers.Shared.Extensions.HostApplicationBuilderExtensions;
+
+public static partial class HostApplicationBuilderExtensions
+{
+    public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
+    {
+        // https://github.com/martinothamar/Mediator
+        // if we have mediator we should register it before AddCoreServices; otherwise it uses NullMediator
+        builder.Services.AddMediator(options =>
+        {
+            options.ServiceLifetime = ServiceLifetime.Scoped;
+            options.Namespace = "FoodDelivery.Services.Customers";
+        });
+
+        builder.AddCoreServices();
+
+        builder.AddCustomVersioning();
+        builder.AddAspnetOpenApi(["v1", "v2"]);
+
+        builder.AddDefaultCors();
+
+        builder.AddCustomAuthentication();
+        builder.AddCustomAuthorization();
+
+        builder.AddWolverineEventBus(
+            configureMessagesTopologies: options =>
+            {
+                options.ConfigureUsersConsumeMessagesTopology();
+                options.ConfigureProductsConsumeMessagesTopology();
+                options.ConfigureCustomerPublishMessagesTopology();
+                options.ConfigureRestockSubscriptionPublishMessagesTopology();
+            },
+            configureWolverineBusOptions: msgCfg =>
+            {
+                msgCfg.AutoConfigMessagesTopology = false;
+                msgCfg.EnableDurability = true;
+            },
+            durabilityConnectionStringName: AspireApplicationResources.PostgresDatabase.Customers,
+            assemblies: [typeof(CustomersMetadata).Assembly]
+        );
+
+        // register endpoints
+        builder.AddMinimalEndpoints(typeof(CustomersMetadata).Assembly);
+
+        // https://blog.maartenballiauw.be/post/2022/09/26/aspnet-core-rate-limiting-middleware.html
+        builder.AddCustomRateLimit();
+
+        var identityApiClientOptions = builder.Configuration.BindOptions<IdentityRestClientOptions>();
+        var catalogsApiClientOptions = builder.Configuration.BindOptions<CatalogsRestClientOptions>();
+
+        builder
+            .Services.AddHealthChecks()
+            .AddUrlGroup(
+                new List<Uri> { new($"{catalogsApiClientOptions.BaseAddress}/healthz") },
+                name: "Catalogs-Downstream-API-Check",
+                failureStatus: HealthStatus.Unhealthy,
+                timeout: TimeSpan.FromSeconds(3),
+                tags: ["live"]
+            )
+            .AddUrlGroup(
+                new List<Uri> { new($"{identityApiClientOptions.BaseAddress}/healthz") },
+                name: "Identity-Downstream-API-Check",
+                failureStatus: HealthStatus.Unhealthy,
+                timeout: TimeSpan.FromSeconds(3),
+                tags: ["live"]
+            );
+
+        builder.AddCustomCaching(redisConnectionStringName: AspireResources.Redis);
+
+        builder.Services.AddEmailService(builder.Configuration);
+
+        // https://github.com/tonerdo/dotnet-env
+        DotNetEnv.Env.TraversePath().Load();
+
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(StreamLoggingBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestValidationBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(StreamRequestValidationBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(EfTxBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DiagnosticsPipelineBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(StreamCachingBehavior<,>));
+        builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(InvalidateCachingBehavior<,>));
+
+        builder.Services.AddCustomValidators(typeof(CustomersMetadata).Assembly);
+
+        // External Clients
+        builder.AddCustomHttpClients();
+
+        return builder;
+    }
+}

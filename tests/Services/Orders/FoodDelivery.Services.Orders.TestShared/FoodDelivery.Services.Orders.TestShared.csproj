@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\Services\Orders\FoodDelivery.Services.Orders.Api\FoodDelivery.Services.Orders.Api.csproj"/>
+    <ProjectReference Include="..\..\..\Shared\Tests.Shared\Tests.Shared.csproj"/>
+  </ItemGroup>
+
+  <!--  https://www.meziantou.net/declaring-internalsvisibleto-in-the-csproj.htm-->
+  <ItemGroup>
+    <InternalsVisibleTo Include="FoodDelivery.Services.Orders.UnitTests"/>
+    <InternalsVisibleTo Include="FoodDelivery.Services.Orders.IntegrationTests"/>
+  </ItemGroup>
+</Project>

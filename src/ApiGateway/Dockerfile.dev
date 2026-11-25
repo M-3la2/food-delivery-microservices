@@ -1,0 +1,55 @@
+# Learn about building .NET container images:
+# https://github.com/dotnet/dotnet-docker/blob/main/samples/README.md
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base
+WORKDIR /app
+EXPOSE 80
+EXPOSE 443
+ENV ASPNETCORE_URLS=http://*:80;https://*:443
+ENV ASPNETCORE_ENVIRONMENT=docker
+
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+ARG TARGETARCH
+WORKDIR /src
+
+COPY ./.editorconfig ./
+COPY ./nuget.config ./
+COPY ./global.json ./
+
+COPY ./src/Directory.Build.props ./
+COPY ./src/Directory.Build.targets ./
+COPY ./src/Directory.Packages.props ./
+COPY ./src/Packages.props ./
+COPY ./src/ApiGateway/Directory.Build.props ./ApiGateway/
+
+COPY ./src/BuildingBlocks/src/Squirrel.Abstractions/Squirrel.Abstractions.csproj ./BuildingBlocks/src/Squirrel.Abstractions/
+COPY ./src/BuildingBlocks/src/Squirrel.Core/Squirrel.Core.csproj ./BuildingBlocks/src/Squirrel.Core/
+COPY ./src/BuildingBlocks/src/Squirrel.HealthCheck/Squirrel.HealthCheck.csproj ./BuildingBlocks/src/Squirrel.HealthCheck/
+COPY ./src/BuildingBlocks/src/Squirrel.OpenTelemetry/Squirrel.OpenTelemetry.csproj ./BuildingBlocks/src/Squirrel.OpenTelemetry/
+COPY ./src/BuildingBlocks/src/Squirrel.Resiliency/Squirrel.Resiliency.csproj ./BuildingBlocks/src/Squirrel.Resiliency/
+COPY ./src/BuildingBlocks/src/Squirrel.Web/Squirrel.Web.csproj ./BuildingBlocks/src/Squirrel.Web/
+
+COPY ./src/Services/Shared/FoodDelivery.Services.Shared/FoodDelivery.Services.Shared.csproj ./Services/Shared/FoodDelivery.Services.Shared/
+COPY ./src/ApiGateway/FoodDelivery.ApiGateway/FoodDelivery.ApiGateway.csproj ./ApiGateway/FoodDelivery.ApiGateway/
+
+RUN --mount=type=cache,id=gateway_nuget,target=/root/.nuget/packages \
+  dotnet restore ./ApiGateway/FoodDelivery.ApiGateway/FoodDelivery.ApiGateway.csproj -p:SkipVersion=true
+
+COPY ./src/BuildingBlocks/ ./BuildingBlocks/
+COPY ./src/ApiGateway/FoodDelivery.ApiGateway/  ./ApiGateway/FoodDelivery.ApiGateway/
+COPY ./src/Services/Shared/  ./Services/Shared/
+
+WORKDIR /src/ApiGateway/FoodDelivery.ApiGateway/
+
+RUN --mount=type=cache,id=gateway_nuget,target=/root/.nuget/packages\
+  dotnet build -c Release --no-restore 
+
+FROM build AS publish
+RUN --mount=type=cache,id=gateway_nuget,target=/root/.nuget/packages\
+  dotnet publish -c Release --no-build --no-restore -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish  .
+
+ENTRYPOINT ["dotnet", "FoodDelivery.ApiGateway.dll"]

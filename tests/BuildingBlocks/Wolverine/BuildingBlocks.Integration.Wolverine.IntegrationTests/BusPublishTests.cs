@@ -1,0 +1,1 @@
+namespace Squirrel.Integration.Wolverine.IntegrationTests;

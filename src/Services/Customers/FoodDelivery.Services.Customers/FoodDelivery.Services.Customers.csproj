@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Aspire\FoodDelivery.ServiceDefaults\FoodDelivery.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Caching\Squirrel.Caching.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Email\Squirrel.Email.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Integration.Wolverine\Squirrel.Integration.Wolverine.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.OpenApi\Squirrel.OpenApi.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Persistence.EfCore.Postgres\Squirrel.Persistence.EfCore.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Persistence.Mongo\Squirrel.Persistence.Mongo.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.SerilogLogging\Squirrel.SerilogLogging.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Validation\Squirrel.Validation.csproj" />
+    <ProjectReference Include="..\..\Shared\FoodDelivery.Services.Shared\FoodDelivery.Services.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- Copy appsetings files to test projects for reading from ConfigutationBuilder directly-->
+  <!--Set CopyToPublishDirectory to always for ensuring copy to publish directory and prevent to conflict with other appsentigs.json, if don't set this it is possible other refrence project setting ovverid its own settings in publish dir-->
+  <ItemGroup>
+    <Content Include="..\FoodDelivery.Services.Customers.Api\appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FoodDelivery.Services.Customers.IntegrationTests" />
+    <InternalsVisibleTo Include="FoodDelivery.Services.Customers.EndToEndTests" />
+    <InternalsVisibleTo Include="FoodDelivery.Services.Customers.TestShared" />
+    <InternalsVisibleTo Include="FoodDelivery.Services.Customers.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mediator.SourceGenerator">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Shared\Data\Migrations\Customers\" />
+  </ItemGroup>
+
+</Project>

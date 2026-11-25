@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Core\Squirrel.Core.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.HealthCheck\Squirrel.HealthCheck.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.OpenTelemetry\Squirrel.OpenTelemetry.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Resiliency\Squirrel.Resiliency.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.Web\Squirrel.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  
+</Project>
