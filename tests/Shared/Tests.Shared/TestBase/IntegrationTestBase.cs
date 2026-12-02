@@ -100,7 +100,7 @@ public abstract class IntegrationTestBase<TEntryPoint, TContext>(
             async (sp, dbContext) =>
             {
                 var seeder = sp.GetRequiredService<IDataSeeder<TContext>>();
-                await seeder.SeedAsync(dbContext);
+                await seeder.SeedAsync(dbContext, CancellationToken);
             }
         );
     }

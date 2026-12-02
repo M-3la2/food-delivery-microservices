@@ -1,4 +1,5 @@
 using FoodDelivery.Services.Orders.Orders.Models;
+using FoodDelivery.Services.Orders.Orders.ValueObjects;
 using FoodDelivery.Services.Orders.Shared.Data;
 using Humanizer;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,33 @@ public class OrderEntityTypeConfiguration : IEntityTypeConfiguration<Order>
 
         builder.OwnsOne(x => x.Customer);
 
-        builder.OwnsOne(m => m.Product);
+        builder.OwnsMany(x => x.Items, itemBuilder =>
+        {
+            itemBuilder.ToTable("order_items", OrdersDbContext.DefaultSchema);
+            itemBuilder.WithOwner().HasForeignKey("OrderId");
+            itemBuilder.Property<long>("Id").ValueGeneratedOnAdd();
+            itemBuilder.HasKey("Id");
+
+            itemBuilder.Property(x => x.ProductId)
+                .HasColumnName("product_id")
+                .HasColumnType("bigint")
+                .IsRequired();
+
+            itemBuilder.Property(x => x.Name)
+                .HasColumnName("name")
+                .HasColumnType("text")
+                .IsRequired();
+
+            itemBuilder.Property(x => x.Price)
+                .HasColumnName("price")
+                .HasColumnType("numeric")
+                .IsRequired();
+
+            itemBuilder.Property(x => x.Quantity)
+                .HasColumnName("quantity")
+                .HasColumnType("integer")
+                .IsRequired();
+        });
 
         // Map OrderStatus enum to integer column for saga persistence
         builder.Property(x => x.Status)

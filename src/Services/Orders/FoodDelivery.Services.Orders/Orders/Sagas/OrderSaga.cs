@@ -1,3 +1,4 @@
+using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1.Events.Domain;
 using FoodDelivery.Services.Orders.Orders.Models;
 using Wolverine;
 
@@ -16,33 +17,41 @@ public class OrderSaga : Saga
         // Automatically trigger payment authorization and order preparation workflow
         // Amount should ideally come from the order record in a real scenario
         return (
-            new AuthorizePayment(message.OrderId, 100.0m),
+            new AuthorizePayment(message.OrderId, message.TotalAmount),
             new PrepareOrder(message.OrderId)
         );
     }
 
-    public void Handle(PaymentAuthorized message)
+    public DeliverOrder Handle(PaymentAuthorized message)
     {
         Status = OrderStatus.Paid;
+        return new DeliverOrder(Id);
     }
 
-    public void Handle(PreparationFinished message)
+    public DeliverOrder Handle(PreparationFinished message)
     {
         Status = OrderStatus.Preparing;
+        return new DeliverOrder(Id);
     }
 
-    public void Handle(PaymentFailed message)
+    public (RefundPayment, ReleaseStock) Handle(PaymentFailed message)
     {
         Status = OrderStatus.Cancelled;
-        // In a real scenario, we might trigger a Refund if payment was partially processed
         MarkCompleted();
+        return (
+            new RefundPayment(Id),
+            new ReleaseStock(Id, message.Reason)
+        );
     }
 
-    public void Handle(PreparationFailed message)
+    public (RefundPayment, ReleaseStock) Handle(PreparationFailed message)
     {
         Status = OrderStatus.Cancelled;
-        // Compensate payment if it was authorized
         MarkCompleted();
+        return (
+            new RefundPayment(Id),
+            new ReleaseStock(Id, message.Reason)
+        );
     }
 
     public void Handle(OrderDelivered message)

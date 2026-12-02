@@ -12,7 +12,7 @@ namespace FoodDelivery.Services.Identity.Shared.Data;
 public class IdentityDataSeeder(UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
     : IDataSeeder<IdentityContext>
 {
-    public async Task SeedAsync(IdentityContext context)
+    public async Task SeedAsync(IdentityContext context, CancellationToken cancellationToken = default)
     {
         await SeedRoles();
         await SeedUsers();

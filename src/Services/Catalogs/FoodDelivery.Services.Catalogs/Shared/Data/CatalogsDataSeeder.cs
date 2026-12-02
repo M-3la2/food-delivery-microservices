@@ -18,7 +18,7 @@ namespace FoodDelivery.Services.Catalogs.Shared.Data;
 
 public class CatalogsDataSeeder : IDataSeeder<CatalogDbContext>
 {
-    public async Task SeedAsync(CatalogDbContext context)
+    public async Task SeedAsync(CatalogDbContext context, CancellationToken cancellationToken = default)
     {
         await SeedCategories(context);
         await SeedSuppliers(context);

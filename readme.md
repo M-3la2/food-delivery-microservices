@@ -67,21 +67,22 @@ For your simplest .net core projects, you can use my `vertical-slice-api-templat
 - [x] Using `Event Driven Architecture` on top of RabbitMQ Message Broker and Wolverine
 - [x] Using `Domain Driven Design`in most of services like Customers, Catalogs, ...
 - [x] Using `Event Sourcing` and `EventStoreDB` in `Audit Based` services like Orders, Payment
-- [x] Using `Data Centeric Architecture` based on `CRUD` in Identity Service
 - [x] Using `CQRS Pattern` on top of `MediatR` library and spliting `read models` and `write models`
 - [x] Using `OpenTelemetry Collector` to receive, process, and export telemetry data to various backends, including Jaeger and Tempo for tracing, Loki and Kibana for logs, and Prometheus for metrics.
 - [x] Using Wolverine durable messaging with PostgreSQL persistence for `Outbox`, `Inbox`, and durable local processing in a transactional boundary with EF Core
 - [x] Using Wolverine durable inbox for handling [Idempotency](https://www.cloudcomputingpatterns.org/idempotent_processor/) in receiver side and practical exactly-once processing semantics per message id
 - [x] Using `UnitTests` and `NSubstitute` for mocking dependencies
-- [x] Using `Integration Tests` and `End To End Tests` on top of [testcontainers-dotnet](https://github.com/testcontainers/testcontainers-dotnet) library for cleanup our test enviroment through docker containers
+- [x] Using `Integration Tests` and `End To End Tests` on top of [testcontainers-dotnet](https://github.com/testcontainers/testcontainers-dotnet) library for cleanup our test environment through docker containers
 - [x] Using `Minimal APIs` for handling requests
 - [x] Using `Fluent Validation` and a [Validation Pipeline Behaviour](./src/BuildingBlocks/src/Squirrel.Validation/RequestValidationBehavior.cs) on top of MediatR
-- [x] Using `Postgres` for write database as relational DB and `MongoDB` and `Elasric Search` for read database
+- [x] Using `Postgres` for write database as relational DB and `MongoDB` and `Elasticsearch` for read database
 - [x] Using docker and `docker-compose` for deployment
 - [x] Using [YARP](https://microsoft.github.io/reverse-proxy/) reverse proxy as API Gateway
 - [x] Using different type of tests like `Unit Tests`, `Integration Tests`, `End-To-End Tests` and [testcontainers](https://microsoft.github.io/reverse-proxy/) for testing in isolation
 - [x] Using `OpenTelemetry` for collecting `Metrics` and `Distributed Traces`
 - [x] Using .NET Aspire for cloud-native application orchestration and enhanced developer experience
+- [ ] Using `Helm`, `Kubernetes` and `Kustomize` for deployment
+- [x] Using [EventCatalog](https://www.eventcatalog.dev/) to document asynchronous messages, domains, and services — [view live catalog](https://mehdihadeli.github.io/food-delivery-microservices/)
 - [ ] Using `Helm`, `Kubernetes` and `Kustomize` for deployment
 - [x] Using [EventCatalog](https://www.eventcatalog.dev/) to document asynchronous messages, domains, and services — [view live catalog](https://mehdihadeli.github.io/food-delivery-microservices/)
 
@@ -164,7 +165,7 @@ Here I used [Outbox](http://www.kamilgrzybek.com/design/the-outbox-pattern/) for
 
 [Outbox pattern](https://event-driven.io/en/outbox_inbox_patterns_and_delivery_guarantees_explained/) ensures that a message is stored durably as part of same transaction as business data changes and then delivered to the broker with retries. In this repository Wolverine persists those outgoing messages in PostgreSQL and flushes them after the EF Core transaction commits. We still get [At-least-once Delivery](https://www.cloudcomputingpatterns.org/at_least_once_delivery/), but we no longer need our own polling `MessagePersistenceBackgroundService` to push records to RabbitMQ.
 
-We should remember this and try to design receivers of our messages as [Idempotents](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html), which means:
+We should remember this and try to design receivers of our messages as [Idempotency](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html), which means:
 
 > In Messaging this concepts translates into a message that has the same effect whether it is received once or multiple times. This means that a message can safely be resent without causing any problems even if the receiver receives duplicates of the same message.
 
@@ -196,7 +197,7 @@ Also here I used [CQRS](https://www.eventecommerce.com/cqrs-pattern) for decompo
 - maximize performance, scalability and simplicity.
 - adding new feature to this mechanism is very easy without any breaking change in other part of our codes. New features only add code, we're not changing shared code and worrying about side effects.
 - easy to maintain and any changes only affect on one command or query (or a slice) and avoid any breaking changes on other parts
-- it gives us better separation of concerns and cross cutting concern (with help of MediatR behavior pipelines) in our code instead of a big service class for doing a lot of things.
+- it gives us better separation of concerns and cross cutting concerns (with help of MediatR behavior pipelines) in our code instead of a big service class for doing a lot of things.
 
 With using [CQRS](https://event-driven.io/en/cqrs_facts_and_myths_explained/), our code will be more aligned with [SOLID principles](https://en.wikipedia.org/wiki/SOLID), especially with:
 
@@ -333,7 +334,7 @@ dotnet tool run husky -- run --group pre-push
 
 For formatting, I use mix of [belav/csharpier](https://github.com/belav/csharpier) and [dotnet format](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format).
 
-- You can integrate csharpier with your [prefered IDE](https://csharpier.com/docs/Editors).
+- You can integrate csharpier with your [preferred IDE](https://csharpier.com/docs/Editors).
 - You can use [your IDE watcher](https://dev.to/tsotsi1/dotnet-c-code-format-on-jetbrain-ide-rider-504i) on save for applying `dotnet format` rules. For Rider it is like this:
 
 ```bash
@@ -372,7 +373,7 @@ dotnet tool run husky -- install
 
 ### Analizers
 
-For roslyn analizers I use serveral analyzers and config the in `.editorconfig` file:
+For roslyn analyzers I use several analyzers and config them in `.editorconfig` file:
 
 - [StyleCop/StyleCop](https://github.com/StyleCop/StyleCop)
 - [JosefPihrt/Roslynator](https://github.com/JosefPihrt/Roslynator)

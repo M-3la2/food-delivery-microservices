@@ -1,0 +1,22 @@
+{
+  "name": "food-delivery-microservices-main",
+  "version": "1.0.0",
+  "description": "[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/mehdihadeli/food-delivery-microservices)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "spell:check": "cspell lint --config .cspell.json \"**/*.cs\" \"**/*.md\" \"**/*.json\"",
+    "spell:fix": "cspell fix --config .cspell.json \"**/*.cs\" \"**/*.md\" \"**/*.json\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "cspell": "^10.6.0"
+  }
+}

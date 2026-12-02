@@ -5,6 +5,11 @@
     <ProjectReference Include="..\..\..\Shared\Tests.Shared\Tests.Shared.csproj"/>
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.assert" />
+    <PackageReference Include="xunit.v3.extensibility.core" />
+  </ItemGroup>
+
   <!--  https://www.meziantou.net/declaring-internalsvisibleto-in-the-csproj.htm-->
   <ItemGroup>
     <InternalsVisibleTo Include="FoodDelivery.Services.Orders.UnitTests"/>

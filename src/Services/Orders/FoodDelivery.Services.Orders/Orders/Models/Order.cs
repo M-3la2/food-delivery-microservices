@@ -1,5 +1,7 @@
+using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1.Events.Domain;
 using FoodDelivery.Services.Orders.Orders.ValueObjects;
 using Squirrel.Core.Domain;
+using Squirrel.Core.Extensions;
 
 namespace FoodDelivery.Services.Orders.Orders.Models;
 
@@ -22,13 +24,34 @@ public class Order : Aggregate<OrderId>
     // EF
     private Order() { }
 
+    private readonly List<OrderItem> _items = [];
+    public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
+
     public CustomerInfo Customer { get; private set; } = default!;
-    public ProductInfo Product { get; private set; } = default!;
+    public decimal TotalAmount { get; private set; }
     public OrderStatus Status { get; private set; } = OrderStatus.Created;
 
-    public static Order Create(CustomerInfo customerInfo, ProductInfo productInfo)
+    public static Order Create(OrderId orderId, CustomerInfo customerInfo, IEnumerable<OrderItem> items)
     {
-        return new Order { Customer = customerInfo, Product = productInfo, Status = OrderStatus.Created };
+        var orderItems = items
+            .Select(i => new OrderItemDto(i.ProductId, i.Name, i.Price, i.Quantity))
+            .ToList();
+        var totalAmount = orderItems.Sum(i => i.Price * i.Quantity);
+
+        var order = new Order { Id = orderId, Customer = customerInfo, Status = OrderStatus.Created, TotalAmount = totalAmount };
+        order._items.AddRange(items);
+
+        order.AddDomainEvents(
+            OrderCreated.Of(
+                orderId.Value,
+                customerInfo.CustomerId,
+                customerInfo.Name,
+                orderItems,
+                totalAmount
+            )
+        );
+
+        return order;
     }
 
     public void MarkAsPaymentPending()

@@ -1,6 +1,5 @@
-using FoodDelivery.Services.Orders.Orders.Sagas;
+using FoodDelivery.Services.Orders.Orders;
 using FoodDelivery.Services.Orders.Shared.Extensions.HostApplicationBuilderExtensions;
-using Wolverine;
 
 namespace FoodDelivery.Services.Orders;
 
@@ -12,21 +11,16 @@ public static class ApplicationConfigurations
     {
         // Orders Configurations
         builder.AddStorage();
-        
-        builder.Host.UseWolverine(opts =>
-        {
-            var connectionString = builder.Configuration.GetConnectionString("OrdersDb")!;
-            opts.ConfigureOrderSaga(connectionString);
-        });
 
         // Modules
+        builder.AddOrdersModuleServices();
 
         return builder;
     }
 
     public static IEndpointRouteBuilder MapApplicationEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        // Modules
+        // Endpoints are auto-discovered via Scrutor scanning for IMinimalEndpoint implementations
         return endpoints;
     }
 }

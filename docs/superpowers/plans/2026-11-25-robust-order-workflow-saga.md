@@ -26,16 +26,22 @@
 
 ## Tasks
 
-### Task 1: Define Order State Machine & Saga State in Orders Service
-- [ ] Create domain state transition enums and methods on `Order` aggregate root.
-- [ ] Implement Saga state and orchestration handlers using Wolverine sagas.
-- [ ] Add unit tests for state transitions and saga flow.
+### Task 1: Configure Wolverine Saga Persistence in Orders Service
+- [ ] Update `OrdersConfigurations.cs` to register the OrderSaga with Wolverine
+- [ ] Add saga state persistence configuration with PostgreSQL
+- [ ] Configure saga message handlers for all saga states
+- [ ] Add saga timeout configuration for payment authorization
 
 ### Task 2: Implement Idempotency & Inbox/Outbox Durability
-- [ ] Add idempotency behavior/middleware for API commands.
-- [ ] Configure Wolverine persistent inbox/outbox for reliable messaging.
-- [ ] Add tests for duplicate message handling.
+- [ ] Add idempotency behavior/middleware for API commands
+- [ ] Configure Wolverine persistent inbox/outbox for reliable messaging
+- [ ] Add tests for duplicate message handling
 
 ### Task 3: End-to-End Integration Tests for Order Journey
-- [ ] Create integration test scenarios covering success path and payment failure compensation (saga rollback).
-- [ ] Verify database state and message broker interactions using Testcontainers.
+- [ ] Create integration test scenarios covering success path and payment failure compensation (saga rollback)
+- [ ] Verify database state and message broker interactions using Testcontainers
+
+### Task 4: Complete Unit Tests for Saga Flow
+- [ ] Verify all saga handler methods are properly tested
+- [ ] Add tests for state transitions with Wolverine saga configuration
+- [ ] Ensure 100% coverage of saga orchestration logic

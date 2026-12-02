@@ -18,6 +18,32 @@
 			]
 		},
 		{
+			"name": "spell",
+			"group": "pre-commit",
+			"command": "npx",
+			"args": ["cspell", "lint", "--config", ".cspell.json", "."],
+			"include": [
+				"**/*.cs",
+				"**/*.csproj",
+				"**/*.props",
+				"**/*.targets",
+				"**/*.editorconfig",
+				"**/*.sln",
+				"**/*.slnx",
+				"*.md",
+				"*.json"
+			],
+			"exclude": [
+				"node_modules/**",
+				"bin/**",
+				"obj/**",
+				"**/*.min.js",
+				"**/package-lock.json",
+				"**/yarn.lock",
+				"**/pnpm-lock.yaml"
+			]
+		},
+		{
 			"name": "style",
 			"group": "pre-commit",
 			"command": "dotnet",

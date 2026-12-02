@@ -29,7 +29,7 @@ public class CustomerEntityTypeConfiguration : IEntityTypeConfiguration<Customer
                 a.Property(p => p.Value)
                     .HasColumnName(nameof(Customer.Email).Underscore())
                     .IsRequired()
-                    .HasMaxLength(EfConstants.Lenght.Medium);
+                    .HasMaxLength(EfConstants.Length.Medium);
 
                 // supporting index on owned types:
                 // https://github.com/dotnet/efcore/issues/11336
@@ -45,7 +45,7 @@ public class CustomerEntityTypeConfiguration : IEntityTypeConfiguration<Customer
                 a.Property(p => p.Value)
                     .HasColumnName(nameof(Customer.PhoneNumber).Underscore())
                     .IsRequired()
-                    .HasMaxLength(EfConstants.Lenght.Short);
+                    .HasMaxLength(EfConstants.Length.Short);
 
                 // supporting index on owned types:
                 // https://github.com/dotnet/efcore/issues/11336
@@ -60,9 +60,9 @@ public class CustomerEntityTypeConfiguration : IEntityTypeConfiguration<Customer
             m => m.Address,
             a =>
             {
-                a.Property(p => p.City).HasMaxLength(EfConstants.Lenght.Medium);
-                a.Property(p => p.Country).HasMaxLength(EfConstants.Lenght.Medium);
-                a.Property(p => p.Detail).HasMaxLength(EfConstants.Lenght.Long);
+                a.Property(p => p.City).HasMaxLength(EfConstants.Length.Medium);
+                a.Property(p => p.Country).HasMaxLength(EfConstants.Length.Medium);
+                a.Property(p => p.Detail).HasMaxLength(EfConstants.Length.Long);
                 a.Property(p => p.PostalCode)
                     .HasConversion(s => s.Value, v => new PostalCode { Value = v })
                     .IsRequired(false);
@@ -76,7 +76,7 @@ public class CustomerEntityTypeConfiguration : IEntityTypeConfiguration<Customer
                 // configuration just for  changing column name in db (instead of nationality_value)
                 a.Property(x => x.Value)
                     .HasColumnName(nameof(Customer.Nationality).Underscore())
-                    .HasMaxLength(EfConstants.Lenght.Short);
+                    .HasMaxLength(EfConstants.Length.Short);
             }
         );
 

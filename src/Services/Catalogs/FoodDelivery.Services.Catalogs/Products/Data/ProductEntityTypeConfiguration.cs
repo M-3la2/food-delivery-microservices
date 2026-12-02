@@ -59,19 +59,19 @@ public class ProductEntityTypeConfiguration : IEntityTypeConfiguration<Product>
         builder
             .Property(x => x.ProductStatus)
             .HasDefaultValue(ProductStatus.Available)
-            .HasMaxLength(EfConstants.Lenght.Short)
+            .HasMaxLength(EfConstants.Length.Short)
             .HasConversion(x => x.ToString(), x => (ProductStatus)Enum.Parse(typeof(ProductStatus), x));
 
         builder
             .Property(x => x.ProductType)
             .HasDefaultValue(ProductType.Food)
-            .HasMaxLength(EfConstants.Lenght.Short)
+            .HasMaxLength(EfConstants.Length.Short)
             .HasConversion(x => x.ToString(), x => (ProductType)Enum.Parse(typeof(ProductType), x));
 
         builder
             .Property(x => x.Color)
             .HasDefaultValue(ProductColor.Black)
-            .HasMaxLength(EfConstants.Lenght.Short)
+            .HasMaxLength(EfConstants.Length.Short)
             .HasConversion(x => x.ToString(), x => (ProductColor)Enum.Parse(typeof(ProductColor), x));
 
         builder.OwnsOne(c => c.Dimensions);

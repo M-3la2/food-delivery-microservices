@@ -25,7 +25,7 @@ public record Stock
     public int RestockThreshold { get; private set; }
 
     /// <summary>
-    /// Gets maximum number of units that can be in-stock at any time (due to physicial/logistical constraints in warehouses).
+    /// Gets maximum number of units that can be in-stock at any time (due to physical/logistical constraints in warehouses).
     /// </summary>
     public int MaxStockThreshold { get; private set; }
 

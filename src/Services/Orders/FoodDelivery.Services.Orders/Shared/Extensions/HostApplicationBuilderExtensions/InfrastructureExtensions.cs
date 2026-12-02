@@ -1,4 +1,5 @@
 using FoodDelivery.Services.Orders.Customers;
+using FoodDelivery.Services.Orders.Orders.Sagas;
 using FoodDelivery.Services.Shared.Constants;
 using Mediator;
 using Squirrel.Caching.Behaviors;
@@ -15,6 +16,9 @@ using Squirrel.Web.Cors;
 using Squirrel.Web.Extensions;
 using Squirrel.Web.Minimal.Extensions;
 using Squirrel.Web.RateLimit;
+using Wolverine;
+using Wolverine.EntityFrameworkCore;
+using Wolverine.Postgresql;
 
 namespace FoodDelivery.Services.Orders.Shared.Extensions.HostApplicationBuilderExtensions;
 
@@ -49,6 +53,13 @@ public static partial class HostApplicationBuilderExtensions
             {
                 msgCfg.AutoConfigMessagesTopology = false;
                 msgCfg.EnableDurability = true;
+            },
+            configureBusRegistration: opts =>
+            {
+                // Configure saga persistence with EF Core
+                var connectionString = builder.Configuration.GetConnectionString("OrdersDb")!;
+                opts.PersistMessagesWithPostgresql(connectionString);
+                opts.UseEntityFrameworkCoreTransactions();
             },
             durabilityConnectionStringName: AspireApplicationResources.PostgresDatabase.Orders,
             assemblies: [typeof(OrdersMetadata).Assembly]

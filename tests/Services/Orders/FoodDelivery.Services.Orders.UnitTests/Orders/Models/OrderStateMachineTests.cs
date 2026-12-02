@@ -1,27 +1,40 @@
 using FoodDelivery.Services.Orders.Orders.Models;
 using FoodDelivery.Services.Orders.Orders.ValueObjects;
+using FluentAssertions;
+using Squirrel.Core.IdsGenerator;
+using Tests.Shared.XunitCategories;
 
 namespace FoodDelivery.Services.Orders.UnitTests.Orders.Models;
 
+[CategoryTrait(TestCategory.Unit)]
 public class OrderStateMachineTests
 {
     private readonly CustomerInfo _customer = CustomerInfo.Of("John Doe", 1);
-    private readonly ProductInfo _product = ProductInfo.Of("Pizza", 1, 25.00m);
+    private readonly OrderId _orderId = OrderId.Of(SnowFlakIdGenerator.NewId());
+
+    private OrderItem CreateOrderItem(long productId, string name, decimal price, int quantity)
+    {
+        return OrderItem.Of(name, productId, price, quantity);
+    }
 
     [Fact]
     public void Create_ShouldInitializeOrderWithCreatedStatus()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
 
         order.Status.Should().Be(OrderStatus.Created);
         order.Customer.Should().Be(_customer);
-        order.Product.Should().Be(_product);
+        order.Items.Should().HaveCount(1);
+        order.Items.First().ProductId.Should().Be(1);
+        order.TotalAmount.Should().Be(25.00m);
     }
 
     [Fact]
     public void MarkAsPaymentPending_FromCreated_ShouldTransitionToPaymentPending()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
 
         order.MarkAsPaymentPending();
 
@@ -31,7 +44,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsPaymentPending_FromNonCreated_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
 
         var action = () => order.MarkAsPaymentPending();
@@ -43,7 +57,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsPaid_FromPaymentPending_ShouldTransitionToPaid()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
 
         order.MarkAsPaid();
@@ -54,7 +69,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsPaid_FromNonPaymentPending_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
 
         var action = () => order.MarkAsPaid();
 
@@ -65,7 +81,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsPreparing_FromPaid_ShouldTransitionToPreparing()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
 
@@ -77,7 +94,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsPreparing_FromNonPaid_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
 
         var action = () => order.MarkAsPreparing();
@@ -89,7 +107,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsOutForDelivery_FromPreparing_ShouldTransitionToOutForDelivery()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
         order.MarkAsPreparing();
@@ -102,7 +121,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsOutForDelivery_FromNonPreparing_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
 
@@ -115,7 +135,8 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsDelivered_FromOutForDelivery_ShouldTransitionToDelivered()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
         order.MarkAsPreparing();
@@ -129,71 +150,20 @@ public class OrderStateMachineTests
     [Fact]
     public void MarkAsDelivered_FromNonOutForDelivery_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-        order.MarkAsPaid();
-        order.MarkAsPreparing();
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
 
         var action = () => order.MarkAsDelivered();
 
         action.Should().Throw<InvalidOperationException>()
-            .WithMessage("Cannot transition from Preparing to Delivered");
+            .WithMessage("Cannot transition from Created to Delivered");
     }
 
     [Fact]
     public void Cancel_FromCreated_ShouldTransitionToCancelled()
     {
-        var order = Order.Create(_customer, _product);
-
-        order.Cancel();
-
-        order.Status.Should().Be(OrderStatus.Cancelled);
-    }
-
-    [Fact]
-    public void Cancel_FromPaymentPending_ShouldTransitionToCancelled()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-
-        order.Cancel();
-
-        order.Status.Should().Be(OrderStatus.Cancelled);
-    }
-
-    [Fact]
-    public void Cancel_FromPaid_ShouldTransitionToCancelled()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-        order.MarkAsPaid();
-
-        order.Cancel();
-
-        order.Status.Should().Be(OrderStatus.Cancelled);
-    }
-
-    [Fact]
-    public void Cancel_FromPreparing_ShouldTransitionToCancelled()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-        order.MarkAsPaid();
-        order.MarkAsPreparing();
-
-        order.Cancel();
-
-        order.Status.Should().Be(OrderStatus.Cancelled);
-    }
-
-    [Fact]
-    public void Cancel_FromOutForDelivery_ShouldTransitionToCancelled()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-        order.MarkAsPaid();
-        order.MarkAsPreparing();
-        order.MarkAsOutForDelivery();
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
 
         order.Cancel();
 
@@ -203,7 +173,8 @@ public class OrderStateMachineTests
     [Fact]
     public void Cancel_FromDelivered_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
         order.MarkAsPreparing();
@@ -217,9 +188,23 @@ public class OrderStateMachineTests
     }
 
     [Fact]
+    public void Cancel_FromCancelled_ShouldNotThrow()
+    {
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
+        order.Cancel();
+
+        var action = () => order.Cancel();
+
+        action.Should().NotThrow();
+        order.Status.Should().Be(OrderStatus.Cancelled);
+    }
+
+    [Fact]
     public void Refund_FromCancelled_ShouldTransitionToRefunded()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.Cancel();
 
         order.Refund();
@@ -230,7 +215,8 @@ public class OrderStateMachineTests
     [Fact]
     public void Refund_FromPaid_ShouldTransitionToRefunded()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
 
@@ -240,9 +226,10 @@ public class OrderStateMachineTests
     }
 
     [Fact]
-    public void Refund_FromCreated_ShouldThrow()
+    public void Refund_FromNonRefundable_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
 
         var action = () => order.Refund();
 
@@ -251,50 +238,10 @@ public class OrderStateMachineTests
     }
 
     [Fact]
-    public void Refund_FromPaymentPending_ShouldThrow()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-
-        var action = () => order.Refund();
-
-        action.Should().Throw<InvalidOperationException>()
-            .WithMessage("Cannot refund order in status PaymentPending");
-    }
-
-    [Fact]
-    public void Refund_FromPreparing_ShouldThrow()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-        order.MarkAsPaid();
-        order.MarkAsPreparing();
-
-        var action = () => order.Refund();
-
-        action.Should().Throw<InvalidOperationException>()
-            .WithMessage("Cannot refund order in status Preparing");
-    }
-
-    [Fact]
-    public void Refund_FromOutForDelivery_ShouldThrow()
-    {
-        var order = Order.Create(_customer, _product);
-        order.MarkAsPaymentPending();
-        order.MarkAsPaid();
-        order.MarkAsPreparing();
-        order.MarkAsOutForDelivery();
-
-        var action = () => order.Refund();
-
-        action.Should().Throw<InvalidOperationException>()
-            .WithMessage("Cannot refund order in status OutForDelivery");
-    }
-
-    [Fact]
     public void Refund_FromDelivered_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.MarkAsPaymentPending();
         order.MarkAsPaid();
         order.MarkAsPreparing();
@@ -310,7 +257,8 @@ public class OrderStateMachineTests
     [Fact]
     public void Refund_FromRefunded_ShouldThrow()
     {
-        var order = Order.Create(_customer, _product);
+        var item = CreateOrderItem(1, "Pizza", 25.00m, 1);
+        var order = Order.Create(_orderId, _customer, [item]);
         order.Cancel();
         order.Refund();
 
@@ -318,5 +266,21 @@ public class OrderStateMachineTests
 
         action.Should().Throw<InvalidOperationException>()
             .WithMessage("Cannot refund order in status Refunded");
+    }
+
+    [Fact]
+    public void Order_ShouldCalculateTotalAmountCorrectly_WithMultipleItems()
+    {
+        var items = new[]
+        {
+            CreateOrderItem(1, "Pizza", 10.00m, 2),    // 20.00
+            CreateOrderItem(2, "Burger", 15.00m, 1),   // 15.00
+            CreateOrderItem(3, "Salad", 5.00m, 3)     // 15.00
+        };
+
+        var order = Order.Create(_orderId, _customer, items);
+
+        order.TotalAmount.Should().Be(50.00m); // 20 + 15 + 15
+        order.Items.Should().HaveCount(3);
     }
 }

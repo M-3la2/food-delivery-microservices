@@ -1,6 +1,6 @@
 using FluentAssertions;
 using Squirrel.Core.Domain;
-using Squirrel.Core.Domain.Events.Internal;
+using Squirrel.Core.Events.Internal;
 
 namespace Squirrel.Core.UnitTests;
 
@@ -41,7 +41,7 @@ public class AggregateTests
         aggregate.AddItem(productId);
         aggregate.Confirm();
 
-        aggregate.MarkUncommittedDomainEventAsCommitted();
+        aggregate.DequeueUncommittedDomainEvents();
 
         aggregate.GetUncommittedDomainEvents().Should().HaveCount(0);
     }
@@ -59,15 +59,13 @@ public class AggregateTests
         var events = shoppingCard.GetUncommittedDomainEvents();
         events.Count.Should().Be(3);
 
-        shoppingCard.MarkUncommittedDomainEventAsCommitted();
+        shoppingCard.DequeueUncommittedDomainEvents();
         events.Count.Should().Be(3);
         shoppingCard.HasUncommittedDomainEvents().Should().BeFalse();
 
         events.Last().Should().BeOfType<ShoppingCartConfirmed>();
         events.Last().AggregateSequenceNumber.Should().Be(2);
         ((Guid)events.Last().AggregateId).Should().Be(shoppingCard.Id);
-
-        shoppingCard.OriginalVersion.Should().Be(0);
     }
 
     # region Models

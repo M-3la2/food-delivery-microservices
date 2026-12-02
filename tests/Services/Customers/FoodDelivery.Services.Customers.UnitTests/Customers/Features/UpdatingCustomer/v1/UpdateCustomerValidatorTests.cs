@@ -41,7 +41,7 @@ public class UpdateCustomerValidatorTests : CustomerServiceUnitTestBase
 
     [Fact]
     [CategoryTrait(TestCategory.Unit)]
-    public void must_fail_with_invalid_min_lenght_phone_number()
+    public void must_fail_with_invalid_min_length_phone_number()
     {
         var updateCommand = new UpdateCustomer(0, string.Empty, string.Empty, string.Empty, "1235");
 
@@ -55,7 +55,7 @@ public class UpdateCustomerValidatorTests : CustomerServiceUnitTestBase
 
     [Fact]
     [CategoryTrait(TestCategory.Unit)]
-    public void must_fail_with_invalid_max_lenght_phone_number()
+    public void must_fail_with_invalid_max_length_phone_number()
     {
         var updateCommand = new UpdateCustomer(
             0,

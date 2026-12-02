@@ -36,7 +36,7 @@ public class CustomWebApplicationFactory<TEntryPoint>(Action<IWebHostBuilder>? w
     private string _environment = Environments.Test;
 
     /// <summary>
-    /// Use for tracking occured log events for testing purposes
+    /// Use for tracking occurred log events for testing purposes
     /// </summary>
     public InMemoryLoggerProvider InMemoryLogTrackerProvider { get; } = new();
 

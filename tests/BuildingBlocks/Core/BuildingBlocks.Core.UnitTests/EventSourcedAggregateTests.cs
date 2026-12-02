@@ -1,7 +1,7 @@
-using FluentAssertions;
 using Squirrel.Core.Domain;
-using Squirrel.Core.Domain.Events.Internal;
 using Squirrel.Core.Domain.EventSourcing;
+using Squirrel.Core.Events.Internal;
+using FluentAssertions;
 
 namespace Squirrel.Core.UnitTests;
 
@@ -28,7 +28,7 @@ public class EventSourcedAggregateTests
         };
 
         // 2. Construct empty Invoice object
-        var shoppingCart = AggregateFactory<ShoppingCart>.CreateAggregate();
+        var shoppingCart = new ShoppingCart { Id = shoppingCartInitialized.ShoppingCartId };
 
         // 3. Apply each event on the entity.
         foreach (var @event in events)
@@ -90,7 +90,7 @@ public class EventSourcedAggregateTests
         };
 
         // 2. Construct empty Invoice object
-        var shoppingCart = AggregateFactory<ShoppingCart>.CreateAggregate();
+        var shoppingCart = new ShoppingCart { Id = shoppingCartInitialized.ShoppingCartId };
 
         // 3. Apply each event on the entity.
         foreach (var @event in events)
@@ -103,9 +103,24 @@ public class EventSourcedAggregateTests
         shoppingCart.ConfirmedAt.Should().Be(shoppingCartConfirmed.ConfirmedAt);
         shoppingCart.ClientId.Should().Be(shoppingCartInitialized.ClientId);
 
-        // Versions should be touched on this action
+        // Versions should be updated by fold
         shoppingCart.CurrentVersion.Should().Be(3);
         shoppingCart.OriginalVersion.Should().Be(3);
+    }
+
+    [Fact]
+    public void mark_events_as_committed_should_remove_events_from_uncommitted_domain_events()
+    {
+        var clientId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+
+        var aggregate = ShoppingCart.Create(clientId);
+        aggregate.AddItem(productId);
+        aggregate.Confirm();
+
+        aggregate.DequeueUncommittedDomainEvents();
+
+        aggregate.GetUncommittedDomainEvents().Should().HaveCount(0);
     }
 
     [Fact]
@@ -116,17 +131,21 @@ public class EventSourcedAggregateTests
 
         var shoppingCard = ShoppingCart.Create(clientId);
         shoppingCard.AddItem(productId);
+        shoppingCard.Confirm();
 
-        var uncommittedEvents = shoppingCard.GetUncommittedDomainEvents();
-        uncommittedEvents.Count.Should().Be(2);
+        var events = shoppingCard.GetUncommittedDomainEvents();
+        events.Count.Should().Be(3);
 
-        uncommittedEvents.Last().Should().BeOfType<ProductItemAddedToShoppingCart>();
+        shoppingCard.DequeueUncommittedDomainEvents();
+        events.Count.Should().Be(3);
+        shoppingCard.HasUncommittedDomainEvents().Should().BeFalse();
 
-        shoppingCard.MarkUncommittedDomainEventAsCommitted();
-
-        shoppingCard.GetUncommittedDomainEvents().Count.Should().Be(0);
-        shoppingCard.CurrentVersion.Should().Be(shoppingCard.OriginalVersion);
+        events.Last().Should().BeOfType<ShoppingCartConfirmed>();
+        events.Last().AggregateSequenceNumber.Should().Be(2);
+        ((Guid)events.Last().AggregateId).Should().Be(shoppingCard.Id);
     }
+
+    #region Models
 
     private record ShoppingCartInitialized(Guid ShoppingCartId, Guid ClientId) : DomainEvent;
 
@@ -154,9 +173,9 @@ public class EventSourcedAggregateTests
 
         public static ShoppingCart Create(Guid clientId)
         {
-            var shoppingCart = new ShoppingCart();
+            var shoppingCart = new ShoppingCart { Id = Guid.NewGuid() };
 
-            shoppingCart.ApplyEvent(new ShoppingCartInitialized(Guid.NewGuid(), clientId));
+            shoppingCart.ApplyEvent(new ShoppingCartInitialized(shoppingCart.Id, clientId));
 
             return shoppingCart;
         }
@@ -178,7 +197,6 @@ public class EventSourcedAggregateTests
 
         internal void Apply(ShoppingCartInitialized @event)
         {
-            Id = @event.ShoppingCartId;
             ClientId = @event.ClientId;
             Status = ShoppingCartStatus.Pending;
             _products = new List<Guid>();
@@ -200,4 +218,6 @@ public class EventSourcedAggregateTests
             Status = ShoppingCartStatus.Confirmed;
         }
     }
+
+    #endregion
 }

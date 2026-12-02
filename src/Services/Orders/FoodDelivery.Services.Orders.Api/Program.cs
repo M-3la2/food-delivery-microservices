@@ -4,7 +4,9 @@ using FoodDelivery.ServiceDefaults.Extensions;
 using FoodDelivery.Services.Orders;
 using FoodDelivery.Services.Orders.Shared.Extensions.HostApplicationBuilderExtensions;
 using FoodDelivery.Services.Orders.Shared.Extensions.WebApplicationExtensions;
+using FoodDelivery.Services.Orders.Api;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Diagnostics.ResourceMonitoring;
 using Spectre.Console;
 using Squirrel.Core.Web.Extensions;
 using Squirrel.OpenApi.AspnetOpenApi.Extensions;
@@ -12,6 +14,9 @@ using Squirrel.OpenApi.AspnetOpenApi.Extensions;
 AnsiConsole.Write(new FigletText("Orders Service").Centered().Color(Color.FromInt32(new Faker().Random.Int(1, 255))));
 
 var builder = WebApplication.CreateBuilder(args);
+
+// .NET 10 Resource Monitoring requires ISnapshotProvider - register a minimal mock implementation
+builder.Services.AddSingleton<ISnapshotProvider>(new MockSnapshotProvider());
 
 builder.AddServiceDefaults();
 
