@@ -5,7 +5,6 @@
   "editor.suggest.snippetsPreventQuickSuggestions": false,
   "explorer.autoReveal": true,
   "resmon.show.cpufreq": false,
-  "dotnet.defaultSolution": "food-delivery.sln",
   "dotnet.server.startTimeout": 60000,
   "omnisharp.projectLoadTimeout": 60,
   "workbench.colorTheme": "Dark 2026",
