@@ -1,5 +1,5 @@
 using FoodDelivery.Services.Orders.Customers;
-using FoodDelivery.Services.Orders.Orders.Sagas;
+using FoodDelivery.Services.Orders.Orders;
 using FoodDelivery.Services.Shared.Constants;
 using Mediator;
 using Squirrel.Caching.Behaviors;
@@ -48,6 +48,7 @@ public static partial class HostApplicationBuilderExtensions
             configureMessagesTopologies: options =>
             {
                 options.AddCustomerEndpoints();
+                options.AddOrderEndpoints();
             },
             configureWolverineBusOptions: msgCfg =>
             {

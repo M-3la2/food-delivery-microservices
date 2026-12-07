@@ -1,5 +1,6 @@
-using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1.Events.Domain;
 using FoodDelivery.Services.Orders.Orders.Models;
+using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1.Events.Domain;
+using FoodDelivery.Services.Shared.Orders.Orders.Events.Integration.v1;
 using Wolverine;
 
 namespace FoodDelivery.Services.Orders.Orders.Sagas;
@@ -8,14 +9,16 @@ public class OrderSaga : Saga
 {
     public long Id { get; set; }
     public OrderStatus Status { get; set; }
+    public long CustomerId { get; set; }
+    public decimal TotalAmount { get; set; }
 
     public (AuthorizePayment, PrepareOrder) Start(OrderCreated message)
     {
         Id = message.OrderId;
+        CustomerId = message.CustomerId;
+        TotalAmount = message.TotalAmount;
         Status = OrderStatus.PaymentPending;
 
-        // Automatically trigger payment authorization and order preparation workflow
-        // Amount should ideally come from the order record in a real scenario
         return (
             new AuthorizePayment(message.OrderId, message.TotalAmount),
             new PrepareOrder(message.OrderId)
