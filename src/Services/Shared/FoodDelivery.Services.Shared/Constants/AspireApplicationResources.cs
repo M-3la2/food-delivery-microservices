@@ -12,6 +12,7 @@ public static class AspireApplicationResources
         public static readonly string Customers = $"{Prefix}-{nameof(Customers).Kebaberize()}{Postfix}";
         public static readonly string Identity = $"{Prefix}-{nameof(Identity).Kebaberize()}{Postfix}";
         public static readonly string Orders = $"{Prefix}-{nameof(Orders).Kebaberize()}{Postfix}";
+        public static readonly string Billing = $"{Prefix}-{nameof(Billing).Kebaberize()}{Postfix}";
         public static readonly string Health = $"{nameof(Health).Kebaberize()}{Postfix}";
     }
 
@@ -40,6 +41,7 @@ public static class AspireApplicationResources
         public static readonly string Customers = $"{nameof(Customers).Kebaberize()}";
         public static readonly string Identity = $"{nameof(Identity).Kebaberize()}";
         public static readonly string Orders = $"{nameof(Orders).Kebaberize()}";
+        public static readonly string Billing = $"{nameof(Billing).Kebaberize()}";
         public static readonly string Gateway = $"{nameof(Gateway).Kebaberize()}";
         public static readonly string ApiBff = $"{nameof(ApiBff).Kebaberize()}";
         public static readonly string SpaBff = $"{nameof(SpaBff).Kebaberize()}";

@@ -1,6 +1,9 @@
+using FluentAssertions;
 using FoodDelivery.Services.Orders.Orders.Models;
 using FoodDelivery.Services.Orders.Orders.Sagas;
 using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1.Events.Domain;
+using FoodDelivery.Services.Shared.Orders.Orders.Commands.v1;
+using FoodDelivery.Services.Shared.Orders.Orders.Events.v1;
 
 namespace FoodDelivery.Services.Orders.UnitTests.Orders.Sagas;
 

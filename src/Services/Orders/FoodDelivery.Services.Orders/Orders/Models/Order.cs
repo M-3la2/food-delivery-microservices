@@ -1,7 +1,7 @@
 using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1.Events.Domain;
 using FoodDelivery.Services.Orders.Orders.ValueObjects;
 using Squirrel.Core.Domain;
-using Squirrel.Core.Extensions;
+using Squirrel.Core.Exception;
 
 namespace FoodDelivery.Services.Orders.Orders.Models;
 
@@ -101,5 +101,46 @@ public class Order : Aggregate<OrderId>
         if (Status != OrderStatus.Cancelled && Status != OrderStatus.Paid)
             throw new InvalidOperationException($"Cannot refund order in status {Status}");
         Status = OrderStatus.Refunded;
+    }
+
+    public void UpdateStatus(OrderStatus newStatus)
+    {
+        // Validate the status transition is valid
+        switch (newStatus)
+        {
+            case OrderStatus.Created:
+                // Created is initial status, can transition from various states
+                break;
+            case OrderStatus.PaymentPending:
+                if (Status != OrderStatus.Created)
+                    throw new DomainException($"Cannot transition from {Status} to PaymentPending");
+                break;
+            case OrderStatus.Paid:
+                if (Status != OrderStatus.PaymentPending)
+                    throw new DomainException($"Cannot transition from {Status} to Paid");
+                break;
+            case OrderStatus.Preparing:
+                if (Status != OrderStatus.Paid)
+                    throw new DomainException($"Cannot transition from {Status} to Preparing");
+                break;
+            case OrderStatus.OutForDelivery:
+                if (Status != OrderStatus.Preparing)
+                    throw new DomainException($"Cannot transition from {Status} to OutForDelivery");
+                break;
+            case OrderStatus.Delivered:
+                if (Status != OrderStatus.OutForDelivery)
+                    throw new DomainException($"Cannot transition from {Status} to Delivered");
+                break;
+            case OrderStatus.Cancelled:
+                if (Status == OrderStatus.Delivered)
+                    throw new DomainException("Cannot cancel a delivered order");
+                break;
+            case OrderStatus.Refunded:
+                if (Status != OrderStatus.Cancelled && Status != OrderStatus.Paid)
+                    throw new DomainException($"Cannot refund order in status {Status}");
+                break;
+        }
+
+        Status = newStatus;
     }
 }

@@ -26,6 +26,11 @@ public static class Authorization
         public const string UserWrite = "users.write";
         public const string UserFull = "users.full";
 
+        // Billing service
+        public const string BillingRead = "billing.read";
+        public const string BillingWrite = "billing.write";
+        public const string BillingFull = "billing.full";
+
         public static string ToScope(string permission) =>
             permission.Replace(".", ":", StringComparison.InvariantCulture);
     }
@@ -42,6 +47,8 @@ public static class Authorization
         public const string UserPolicy = "user";
         public const string CatalogsWritePolicy = "catalogs.write";
         public const string CatalogsReadPolicy = "catalogs.read";
+        public const string BillingWritePolicy = "billing.write";
+        public const string BillingReadPolicy = "billing.read";
     }
 
     public static class Scopes
@@ -72,6 +79,11 @@ public static class Authorization
         public const string UsersWrite = "users:write";
         public const string UsersFull = "users:full";
 
+        // Billing service
+        public const string BillingRead = "billing:read";
+        public const string BillingWrite = "billing:write";
+        public const string BillingFull = "billing:full";
+
         public static string ToClaim(string scope) => scope.Replace(":", ".", StringComparison.InvariantCulture);
     }
 
@@ -98,6 +110,11 @@ public static class Authorization
         public const string UserRead = "users.read";
         public const string UserWrite = "users.write";
         public const string UserFull = "users.full";
+
+        // Billing service
+        public const string BillingRead = "billing.read";
+        public const string BillingWrite = "billing.write";
+        public const string BillingFull = "billing.full";
 
         public static string ToScope(string permission) =>
             permission.Replace(".", ":", StringComparison.InvariantCulture);

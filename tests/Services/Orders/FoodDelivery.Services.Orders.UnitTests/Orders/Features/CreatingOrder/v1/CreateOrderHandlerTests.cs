@@ -3,9 +3,6 @@ using FoodDelivery.Services.Orders.Orders.Features.CreatingOrder.v1;
 using FoodDelivery.Services.Orders.Orders.Models;
 using FoodDelivery.Services.Orders.Orders.ValueObjects;
 using FoodDelivery.Services.Orders.TestShared.Common;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using NSubstitute;
 using Squirrel.Core.Exception;
 using Tests.Shared.XunitCategories;
 
@@ -14,8 +11,6 @@ namespace FoodDelivery.Services.Orders.UnitTests.Orders.Features.CreatingOrder.v
 [CategoryTrait(TestCategory.Unit)]
 public class CreateOrderHandlerTests : OrderServiceUnitTestBase
 {
-    private readonly ILogger<CreateOrderHandler> _logger = new NullLogger<CreateOrderHandler>();
-
     [Fact]
     public async Task can_create_order_with_valid_inputs()
     {

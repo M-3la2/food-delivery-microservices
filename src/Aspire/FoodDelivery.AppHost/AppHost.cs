@@ -57,6 +57,10 @@ var ordersPostgres = postgres.AddAspirePostgresDatabase(
     nameOrConnectionStringName: AspireApplicationResources.PostgresDatabase.Orders,
     databaseName: nameof(AspireApplicationResources.PostgresDatabase.Orders).ToLowerInvariant()
 );
+var billingPostgres = postgres.AddAspirePostgresDatabase(
+    nameOrConnectionStringName: AspireApplicationResources.PostgresDatabase.Billing,
+    databaseName: nameof(AspireApplicationResources.PostgresDatabase.Billing).ToLowerInvariant()
+);
 var healthDb = postgres.AddAspirePostgresDatabase(
     AspireApplicationResources.PostgresDatabase.Health,
     databaseName: nameof(AspireApplicationResources.PostgresDatabase.Health).ToLowerInvariant()
@@ -266,12 +270,50 @@ var ordersApi = builder
         }
     );
 
+var billingApi = builder
+    .AddProject<Projects.FoodDelivery_Services_Billing_Api>(AspireApplicationResources.Api.Billing)
+    .WithReplicas(builder.ExecutionContext.IsRunMode ? 1 : 2)
+    .WithReference(billingPostgres)
+    .WaitFor(billingPostgres)
+    .WithReference(otelCollector)
+    .WaitFor(otelCollector)
+    .WithReference(rabbitmq)
+    .WaitFor(rabbitmq)
+    .WithReference(redis)
+    .WaitFor(redis)
+    .WithFriendlyApiUrls()
+    .WithProjectSwaggerUIUrl()
+    .WithProjectAsyncAPIUIUrl()
+    // https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/launch-profiles#control-launch-profile-selection
+    // https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/networking-overview#control-launch-profile-selection
+    // https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/networking-overview#ports-and-proxies
+    // .NET Aspire will parse the launchSettings.json file selecting the appropriate launch profile and automatically generate endpoints
+    .WithEndpoint(
+        "https",
+        endpoint =>
+        {
+            // - Non-container resources like a project cannot be proxied when both TargetPort and Port are specified with the same value, usually we use Port.
+            // - When IsProxy IsProxied = true, proxy uses our launch profile ports, and our app uses a random port, and when IsProxied = false the port will use for project prot
+            endpoint.IsProxied = true;
+        }
+    )
+    .WithEndpoint(
+        "http",
+        endpoint =>
+        {
+            // - Non-container resources like a project cannot be proxied when both TargetPort and Port are specified with the same value, usually we use Port.
+            // - When IsProxy IsProxied = true, proxy uses our launch profile ports, and our app uses a random port, and when IsProxied = false the port will use for project prot
+            endpoint.IsProxied = true;
+        }
+    );
+
 var apiBff = builder
     .AddProject<Projects.FoodDelivery_Api_Bff>(AspireApplicationResources.Api.ApiBff)
     .WaitFor(catalogsApi)
     .WaitFor(customerApi)
     .WaitFor(identityApi)
-    .WaitFor(ordersApi);
+    .WaitFor(ordersApi)
+    .WaitFor(billingApi);
 
 var spaBff = builder
     .AddProject<Projects.FoodDelivery_Spa_Bff>(
