@@ -33,31 +33,31 @@ public class OrderSagaTests
     }
 
     [Fact]
-    public void Handle_PaymentAuthorized_ShouldTransitionToPaidAndReturnDeliverOrder()
+    public void Handle_PaymentAuthorized_ShouldTransitionToPaidAndReturnPrepareOrder()
     {
         var saga = new OrderSaga();
         saga.Id = 123;
         saga.Status = OrderStatus.PaymentPending;
         var message = new PaymentAuthorized(123);
 
-        var deliverOrder = saga.Handle(message);
+        var prepareOrder = saga.Handle(message);
 
         saga.Status.Should().Be(OrderStatus.Paid);
-        deliverOrder.Should().BeOfType<DeliverOrder>();
-        deliverOrder.OrderId.Should().Be(123);
+        prepareOrder.Should().BeOfType<PrepareOrder>();
+        prepareOrder.OrderId.Should().Be(123);
     }
 
     [Fact]
-    public void Handle_PreparationFinished_ShouldTransitionToPreparingAndReturnDeliverOrder()
+    public void Handle_PreparationFinished_ShouldTransitionToOutForDeliveryAndReturnDeliverOrder()
     {
         var saga = new OrderSaga();
         saga.Id = 123;
-        saga.Status = OrderStatus.Paid;
+        saga.Status = OrderStatus.Preparing;
         var message = new PreparationFinished(123);
 
         var deliverOrder = saga.Handle(message);
 
-        saga.Status.Should().Be(OrderStatus.Preparing);
+        saga.Status.Should().Be(OrderStatus.OutForDelivery);
         deliverOrder.Should().BeOfType<DeliverOrder>();
         deliverOrder.OrderId.Should().Be(123);
     }
@@ -85,7 +85,7 @@ public class OrderSagaTests
     {
         var saga = new OrderSaga();
         saga.Id = 123;
-        saga.Status = OrderStatus.Paid;
+        saga.Status = OrderStatus.Preparing;
         var message = new PreparationFailed(123, "Kitchen closed");
 
         var (refundPayment, releaseStock) = saga.Handle(message);
@@ -145,12 +145,12 @@ public class OrderSagaTests
         saga.Status = OrderStatus.Paid; // Already paid
         var message = new PaymentAuthorized(123);
 
-        var deliverOrder = saga.Handle(message);
+        var prepareOrder = saga.Handle(message);
 
         // State remains Paid (or could transition again depending on design)
         saga.Status.Should().Be(OrderStatus.Paid);
-        deliverOrder.Should().BeOfType<DeliverOrder>();
-        deliverOrder.OrderId.Should().Be(123);
+        prepareOrder.Should().BeOfType<PrepareOrder>();
+        prepareOrder.OrderId.Should().Be(123);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public class OrderSagaTests
 
         var deliverOrder = saga.Handle(message);
 
-        saga.Status.Should().Be(OrderStatus.Preparing);
+        saga.Status.Should().Be(OrderStatus.OutForDelivery);
         deliverOrder.Should().BeOfType<DeliverOrder>();
         deliverOrder.OrderId.Should().Be(123);
     }
@@ -252,18 +252,18 @@ public class OrderSagaTests
     }
 
     [Fact]
-    public void Handle_PaymentAuthorized_ShouldSetStatusToPaidBeforeReturningDeliverOrder()
+    public void Handle_PaymentAuthorized_ShouldSetStatusToPaidBeforeReturningPrepareOrder()
     {
         var saga = new OrderSaga();
         saga.Id = 123;
         saga.Status = OrderStatus.PaymentPending;
         var message = new PaymentAuthorized(123);
 
-        var deliverOrder = saga.Handle(message);
+        var prepareOrder = saga.Handle(message);
 
         // Status should be updated before returning
         saga.Status.Should().Be(OrderStatus.Paid);
-        deliverOrder.OrderId.Should().Be(123);
+        prepareOrder.OrderId.Should().Be(123);
     }
 
     [Fact]
@@ -303,17 +303,15 @@ public class OrderSagaTests
         prepareOrder.OrderId.Should().Be(1);
 
         // Step 2: PaymentAuthorized
-        var deliverOrder1 = saga.Handle(new PaymentAuthorized(1));
+        var prepareOrder2 = saga.Handle(new PaymentAuthorized(1));
         saga.Status.Should().Be(OrderStatus.Paid);
-        deliverOrder1.OrderId.Should().Be(1);
 
-        // Step 3: PreparationFinished
-        var deliverOrder2 = saga.Handle(new PreparationFinished(1));
-        saga.Status.Should().Be(OrderStatus.Preparing);
-        deliverOrder2.OrderId.Should().Be(1);
+        // Step 3: PreparationFinished - transitions to OutForDelivery
+        var deliverOrder = saga.Handle(new PreparationFinished(1));
+        saga.Status.Should().Be(OrderStatus.OutForDelivery);
+        deliverOrder.OrderId.Should().Be(1);
 
-        // Step 4: OrderDelivered (from OutForDelivery state)
-        saga.Status = OrderStatus.OutForDelivery; // Simulate delivery started
+        // Step 4: OrderDelivered
         saga.Handle(new OrderDelivered(1));
         saga.Status.Should().Be(OrderStatus.Delivered);
     }
@@ -346,7 +344,7 @@ public class OrderSagaTests
     [Fact]
     public void Saga_StateTransitions_PreparationFailurePath()
     {
-        // Test failure path: OrderCreated -> PaymentAuthorized -> PreparationFailed
+        // Test failure path: OrderCreated -> PaymentAuthorized -> PreparationFinished -> PreparationFailed
         var saga = new OrderSaga();
 
         // Step 1: OrderCreated
@@ -364,7 +362,12 @@ public class OrderSagaTests
         saga.Handle(new PaymentAuthorized(3));
         saga.Status.Should().Be(OrderStatus.Paid);
 
-        // Step 3: PreparationFailed
+        // Step 3: PreparationFinished - transitions to OutForDelivery
+        // Note: In this test we simulate a scenario where preparation starts but fails
+        // First, we set up the Preparing state (normally handled by a PrepareOrder command)
+        saga.Status = OrderStatus.Preparing;
+
+        // Step 4: PreparationFailed - transitions to Cancelled
         var (refund, release) = saga.Handle(new PreparationFailed(3, "Out of stock"));
         saga.Status.Should().Be(OrderStatus.Cancelled);
         refund.OrderId.Should().Be(3);

@@ -9,13 +9,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\FoodDelivery.Services.Billing\FoodDelivery.Services.Billing.csproj" />
+    <ProjectReference Include="..\..\Billing\FoodDelivery.Services.Billing\FoodDelivery.Services.Billing.csproj" />
+    <ProjectReference Include="..\..\..\Aspire\FoodDelivery.ServiceDefaults\FoodDelivery.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\src\Squirrel.OpenApi\Squirrel.OpenApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Spectre.Console" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="FoodDelivery.Services.Billing.IntegrationTests" />
   </ItemGroup>
-
-  
 
 </Project>

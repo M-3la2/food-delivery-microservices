@@ -26,15 +26,15 @@ public class OrderSaga : Saga
         );
     }
 
-    public DeliverOrder Handle(PaymentAuthorized message)
+    public PrepareOrder Handle(PaymentAuthorized message)
     {
         Status = OrderStatus.Paid;
-        return new DeliverOrder(Id);
+        return new PrepareOrder(Id);
     }
 
     public DeliverOrder Handle(PreparationFinished message)
     {
-        Status = OrderStatus.Preparing;
+        Status = OrderStatus.OutForDelivery;
         return new DeliverOrder(Id);
     }
 

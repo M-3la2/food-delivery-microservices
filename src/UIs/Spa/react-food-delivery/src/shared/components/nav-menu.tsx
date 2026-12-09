@@ -47,6 +47,15 @@ export const NavMenu = () => {
             Food Delivery
           </Link>
 
+          {/* Mobile toggle button */}
+          <button
+            onClick={toggleNavbar}
+            className="md:hidden px-3 py-2 text-gray-700 hover:text-indigo-600 focus:outline-none"
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+
           <div
             className={`${
               isCollapsed ? "hidden" : "block"

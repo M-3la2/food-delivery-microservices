@@ -3,6 +3,7 @@ using Bogus;
 using FoodDelivery.ServiceDefaults.Extensions;
 using FoodDelivery.Services.Billing;
 using FoodDelivery.Services.Billing.Shared.Extensions.HostApplicationBuilderExtensions;
+using FoodDelivery.Services.Billing.Shared.Extensions.WebApplicationExtensions;
 using Microsoft.AspNetCore.HttpOverrides;
 using Spectre.Console;
 using Squirrel.Core.Web.Extensions;

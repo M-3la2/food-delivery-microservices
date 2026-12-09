@@ -30,10 +30,13 @@
     <ProjectReference Include="..\..\ApiGateway\FoodDelivery.ApiGateway\FoodDelivery.ApiGateway.csproj" />
     <ProjectReference Include="..\..\Bffs\Api.Bff\FoodDelivery.Api.Bff\FoodDelivery.Api.Bff.csproj" />
     <ProjectReference Include="..\..\Bffs\Spa.Bff\FoodDelivery.Spa.Bff\FoodDelivery.Spa.Bff.csproj" />
+    <ProjectReference Include="..\..\Services\Billing\FoodDelivery.Services.Billing.Api\FoodDelivery.Services.Billing.Api.csproj" />
     <ProjectReference Include="..\..\Services\Catalogs\FoodDelivery.Services.Catalogs.Api\FoodDelivery.Services.Catalogs.Api.csproj" />
-    <ProjectReference Include="..\..\Services\Orders\FoodDelivery.Services.Orders.Api\FoodDelivery.Services.Orders.Api.csproj" />
     <ProjectReference Include="..\..\Services\Customers\FoodDelivery.Services.Customers.Api\FoodDelivery.Services.Customers.Api.csproj" />
     <ProjectReference Include="..\..\Services\Identity\FoodDelivery.Services.Identity.Api\FoodDelivery.Services.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Orders\FoodDelivery.Services.Orders.Api\FoodDelivery.Services.Orders.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Restaurants\FoodDelivery.Services.Restaurants.Api\FoodDelivery.Services.Restaurants.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Shippings\FoodDelivery.Services.Shippings.Api\FoodDelivery.Services.Shippings.Api.csproj" />
     <ProjectReference Include="..\..\UIs\BlazorWebApp\FoodDelivery.BlazorWebApp\FoodDelivery.BlazorWebApp.csproj" />
     <ProjectReference Include="..\..\UIs\Spa\react-food-delivery\react-food-delivery.esproj" />
   </ItemGroup>
